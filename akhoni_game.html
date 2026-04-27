@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Для Ахони 💜</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #f0eeff; font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif; }
+.page { display: none; padding: 20px; min-height: 100vh; }
+.page.show { display: block; }
+
+/* INTRO */
+.intro-card { background: linear-gradient(160deg, #eeedfe 0%, #e1f5ee 100%); border-radius: 24px; padding: 32px 20px; text-align: center; }
+.big-em { font-size: 52px; display: block; margin-bottom: 16px; }
+.intro-h { font-size: 26px; font-weight: 800; color: #3C3489; margin-bottom: 10px; }
+.intro-p { font-size: 15px; color: #534AB7; line-height: 1.7; margin-bottom: 24px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 24px; }
+.chip { font-size: 13px; padding: 6px 14px; border-radius: 20px; font-weight: 700; border: none; }
+
+/* MAP */
+.map-h { font-size: 22px; font-weight: 800; color: #222; text-align: center; margin-bottom: 6px; }
+.map-sub { font-size: 13px; color: #888; text-align: center; margin-bottom: 20px; }
+
+/* BUTTONS - pure touchstart approach */
+.btn-main {
+  display: block; width: 100%;
+  background: #7F77DD; color: #fff;
+  border: none; border-radius: 18px;
+  padding: 20px; font-size: 17px; font-weight: 800;
+  font-family: inherit; text-align: center;
+  user-select: none; cursor: pointer;
+}
+.btn-main:active { opacity: 0.85; }
+
+.lvl-item {
+  display: flex; align-items: center; gap: 14px;
+  background: #fff; border-radius: 20px;
+  padding: 18px; margin-bottom: 12px;
+  user-select: none; cursor: pointer;
+  border: 2px solid #e0deff;
+}
+.lvl-item.done { border-color: #1D9E75; }
+.lvl-item.locked { opacity: 0.4; cursor: default; }
+.lvl-icon { font-size: 34px; width: 56px; height: 56px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.lvl-name { font-size: 15px; font-weight: 800; color: #222; margin-bottom: 3px; }
+.lvl-desc { font-size: 12px; color: #888; }
+.lvl-stars { font-size: 20px; margin-left: auto; flex-shrink: 0; }
+
+/* QUESTION */
+.q-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.q-lvl { font-size: 13px; color: #888; font-weight: 600; }
+.q-num { font-size: 14px; font-weight: 800; color: #444; }
+.q-stars { font-size: 17px; }
+.prog { height: 8px; background: #e0deff; border-radius: 4px; margin-bottom: 18px; overflow: hidden; }
+.prog-fill { height: 100%; border-radius: 4px; }
+.scene-box { border-radius: 18px; padding: 18px; text-align: center; margin-bottom: 16px; }
+.scene-em { font-size: 56px; display: block; margin-bottom: 10px; }
+.scene-txt { font-size: 14px; font-weight: 700; color: #333; line-height: 1.6; }
+.q-txt { font-size: 17px; font-weight: 800; color: #222; margin-bottom: 18px; line-height: 1.5; }
+.opt-btn {
+  display: block; width: 100%;
+  background: #f5f3ff; border: 2px solid #d4d0ff;
+  border-radius: 16px; padding: 16px 18px;
+  font-size: 15px; font-family: inherit;
+  color: #333; text-align: left;
+  margin-bottom: 10px; line-height: 1.5;
+  user-select: none; cursor: pointer;
+}
+.opt-btn.correct { background: #d4f5e5 !important; border-color: #1D9E75 !important; color: #0a5c3a !important; font-weight: 700; }
+.opt-btn.wrong { background: #fde8e0 !important; border-color: #D85A30 !important; color: #7a2e10 !important; }
+.fb-box { border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; font-size: 14px; font-weight: 600; line-height: 1.6; }
+.fb-ok { background: #d4f5e5; color: #0a5c3a; }
+.fb-no { background: #fde8e0; color: #7a2e10; }
+.book-tip { background: #fffbe6; border-left: 4px solid #F2A623; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; font-size: 13px; color: #5a4200; line-height: 1.6; }
+.book-tip strong { display: block; margin-bottom: 4px; color: #3d2c00; }
+
+/* RESULT */
+.res-top { text-align: center; background: linear-gradient(135deg, #eeedfe, #e1f5ee); border-radius: 24px; padding: 32px 20px; margin-bottom: 16px; }
+.res-em { font-size: 64px; display: block; margin-bottom: 12px; }
+.res-h { font-size: 24px; font-weight: 800; color: #3C3489; margin-bottom: 6px; }
+.res-score { font-size: 42px; font-weight: 800; color: #7F77DD; }
+.res-stars { font-size: 30px; margin: 8px 0; }
+.res-sub { font-size: 15px; color: #534AB7; line-height: 1.6; }
+.tip-card { background: #fff; border: 2px solid #eee; border-radius: 18px; padding: 16px; margin-bottom: 10px; display: flex; gap: 14px; }
+.tip-em { font-size: 26px; flex-shrink: 0; }
+.tip-h { font-size: 14px; font-weight: 800; color: #222; margin-bottom: 4px; }
+.tip-p { font-size: 13px; color: #555; line-height: 1.6; }
+.row2 { display: flex; gap: 10px; margin-top: 6px; }
+.row2 .btn-main { font-size: 15px; padding: 16px; }
+.row2 .btn-sec { flex: 1; background: #fff; border: 2px solid #ddd; border-radius: 18px; padding: 16px; font-size: 15px; font-weight: 700; font-family: inherit; color: #444; text-align: center; user-select: none; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<!-- INTRO -->
+<div class="page show" id="pg-intro">
+  <div class="intro-card">
+    <span class="big-em">🧠💜✨</span>
+    <div class="intro-h">Психо-Приключение!</div>
+    <div class="intro-p">Привет, Ахони! 🌟<br>Три уровня, три мира психологии.<br>Выбирай правильный ответ и зарабатывай звёзды!</div>
+    <div class="chips">
+      <span class="chip" style="background:#EEEDFE;color:#534AB7">🎯 КПТ</span>
+      <span class="chip" style="background:#E1F5EE;color:#0F6E56">🌿 ACT</span>
+      <span class="chip" style="background:#E6F1FB;color:#185FA5">🎨 Дети</span>
+    </div>
+    <div class="btn-main" id="btn-start">Начать приключение →</div>
+  </div>
+</div>
+
+<!-- MAP -->
+<div class="page" id="pg-map">
+  <div class="map-h">🗺️ Карта уровней</div>
+  <div class="map-sub" id="map-sub">Ахони, выбери уровень!</div>
+  <div id="map-list"></div>
+</div>
+
+<!-- QUESTION -->
+<div class="page" id="pg-q">
+  <div class="q-top">
+    <div>
+      <div class="q-lvl" id="q-lvlname"></div>
+      <div class="q-num" id="q-num"></div>
+    </div>
+    <div class="q-stars" id="q-strs"></div>
+  </div>
+  <div class="prog"><div class="prog-fill" id="q-progf"></div></div>
+  <div class="scene-box" id="q-scene">
+    <span class="scene-em" id="q-em"></span>
+    <div class="scene-txt" id="q-sc"></div>
+  </div>
+  <div class="q-txt" id="q-txt"></div>
+  <div id="q-opts"></div>
+  <div id="q-fb" style="display:none"></div>
+  <div id="q-book" style="display:none"></div>
+  <div class="btn-main" id="q-next" style="display:none"></div>
+</div>
+
+<!-- RESULT -->
+<div class="page" id="pg-result">
+  <div class="res-top">
+    <span class="res-em" id="r-em"></span>
+    <div class="res-h" id="r-h"></div>
+    <div class="res-score" id="r-sc"></div>
+    <div class="res-stars" id="r-st"></div>
+    <div class="res-sub" id="r-sub"></div>
+  </div>
+  <div id="r-tips"></div>
+  <div class="row2">
+    <div class="btn-sec" id="btn-map">🗺️ Карта</div>
+    <div class="btn-main" id="btn-retry">↺ Ещё раз</div>
+  </div>
+</div>
+
+<script>
+var DATA = [
+  { name:'Мир КПТ', icon:'🧠', clr:'#EEEDFE', bar:'#7F77DD',
+    book:'📖 Аарон Бек «Когнитивная терапия депрессии»\nАхони, открой главу 4 — там разбираются все когнитивные искажения с примерами из реальных случаев.',
+    qs:[
+      { em:'😰', sc:'Подросток Айя говорит: «Я провалила тест — я вечный неудачник»',
+        q:'Ахони, выбери правильный ответ!\nКакое когнитивное искажение у Айи?',
+        opts:['Сверхобобщение','Катастрофизация','Чтение мыслей','Персонализация'], ans:0,
+        ok:'✅ Верно! «Вечный» — признак сверхобобщения. Один провал превращается в вывод про всю жизнь.',
+        no:'❌ Это сверхобобщение: слово «вечный» — один случай, а вывод — про всю жизнь.' },
+      { em:'📓', sc:'Ты даёшь клиенту задание — записывать ситуации и мысли каждый день',
+        q:'Ахони, выбери правильный ответ!\nКак называется этот базовый инструмент КПТ?',
+        opts:['Дневник снов','ABC-дневник мыслей','Журнал благодарности','Таблица эмоций'], ans:1,
+        ok:'✅ Точно! A — ситуация, B — мысль, C — эмоция и поведение. Основа КПТ.',
+        no:'❌ Это ABC-дневник мыслей: ситуация → автоматическая мысль → эмоция/поведение.' },
+      { em:'🛋️', sc:'Клиент в депрессии не встаёт с кровати уже неделю',
+        q:'Ахони, выбери правильный ответ!\nЧто предложит КПТ-терапевт первым делом?',
+        opts:['Думать позитивно','Поведенческую активацию','Медитацию','Анализ детства'], ans:1,
+        ok:'✅ Верно! Маленькие действия → больше сил → больше действий. Действие первично!',
+        no:'❌ Поведенческая активация: не ждём желания, а создаём его через маленькие шаги.' }
+    ]
+  },
+  { name:'Мир ACT', icon:'🌿', clr:'#E1F5EE', bar:'#1D9E75',
+    book:'📖 Расс Хэррис «Ловушка счастья»\nАхони, тебе нужно прочитать главы 3 и 5 — там как раз про наблюдение за мыслями и про ценности. Написано очень просто и с примерами!',
+    qs:[
+      { em:'☁️', sc:'Диме очень тревожно перед экзаменом. Мысли не уходят.',
+        q:'Ахони, выбери правильный ответ!\nЧто предложит ACT-терапевт?',
+        opts:['Доказать что мысли неверны','Наблюдать мысли как облака — они пройдут','Запретить думать о плохом','Отвлечься на телефон'], ans:1,
+        ok:'✅ Отлично! В ACT мы не боремся с мыслями — учимся наблюдать. Мысль ≠ факт.',
+        no:'❌ ACT учит наблюдать мысли как облака, не сливаясь с ними и не борясь.' },
+      { em:'🧭', sc:'Подросток не знает зачем учиться и что ему важно в жизни',
+        q:'Ахони, выбери правильный ответ!\nНа что опирается ACT в этом случае?',
+        opts:['На правила и обязанности','На работу с ценностями','На советы родителей','На анализ прошлого'], ans:1,
+        ok:'✅ Да! Ценности в ACT — это компас. Не цели (достичь), а направление (как жить).',
+        no:'❌ ACT использует ценности как компас — что для тебя по-настоящему важно в жизни.' },
+      { em:'🫁', sc:'Тревога поднимается прямо на сессии. Подросток паникует.',
+        q:'Ахони, выбери правильный ответ!\nПервый шаг ACT-терапевта?',
+        opts:['Объяснить что тревога иррациональна','Дыхание и техника 5-4-3-2-1','Попросить уйти','Сразу разбирать мысли'], ans:1,
+        ok:'✅ Верно! Сначала тело. Дыхание и заземление возвращают в «здесь и сейчас».',
+        no:'❌ При панике сначала тело: дыхание + 5-4-3-2-1. Потом — разговор.' }
+    ]
+  },
+  { name:'Мир детства', icon:'🎨', clr:'#E6F1FB', bar:'#378ADD',
+    book:'📖 Гэри Лэндрет «Игровая терапия: искусство отношений»\nАхони, тебе нужно прочитать главы 1 и 2 — там объясняется почему дети не могут говорить словами и как игра становится их языком.',
+    qs:[
+      { em:'🏖️', sc:'Мальчик 7 лет боится монстров, но не может рассказать словами',
+        q:'Ахони, выбери правильный ответ!\nКакой метод поможет ему лучше всего?',
+        opts:['Попросить написать о страхе','Песочная терапия или рисунок страха','Классическая беседа','Дневник мыслей'], ans:1,
+        ok:'✅ Точно! Рисунок и песок — язык ребёнка. Через образ он безопасно исследует страх.',
+        no:'❌ Дети до 10–12 лет говорят образами. Рисунок или песочная терапия — их язык.' },
+      { em:'🎭', sc:'Девочка 9 лет пережила развод родителей и замкнулась',
+        q:'Ахони, выбери правильный ответ!\nКакой приём поможет ей выразить чувства?',
+        opts:['Ролевая игра с куклами','Тест Роршаха','Медикаменты','Групповая терапия взрослых'], ans:0,
+        ok:'✅ Верно! Через кукол ребёнок проигрывает свою ситуацию безопасно, на расстоянии.',
+        no:'❌ Ролевая игра с куклами: ребёнок проигрывает ситуацию через персонажей — это безопасно.' },
+      { em:'🃏', sc:'Подросток не хочет говорить о своих чувствах напрямую',
+        q:'Ахони, выбери правильный ответ!\nЧто поможет начать разговор мягко?',
+        opts:['Настаивать и задавать прямые вопросы','Метафорические карты','Молча ждать','Позвонить родителям'], ans:1,
+        ok:'✅ Отлично! Карты дают дистанцию: говоришь «про картинку», а не про себя.',
+        no:'❌ Метафорические карты: «расскажи про картинку» — мягче любого прямого вопроса.' }
+    ]
+  }
+];
+
+var scores = [null, null, null];
+var cLvl=0, cQ=0, cSc=0, lastLvl=0;
+
+function R(id){ return document.getElementById(id); }
+function rep(s,n){ var r=''; for(var i=0;i<n;i++) r+=s; return r; }
+
+function addTouch(el, fn) {
+  var fired = false;
+  el.addEventListener('touchstart', function(e){
+    e.preventDefault();
+    fired = true;
+    fn();
+  }, {passive: false});
+  el.addEventListener('click', function(e){
+    if (!fired) fn();
+    fired = false;
+  });
+}
+
+function showPage(id){
+  var pages = document.querySelectorAll('.page');
+  for(var i=0;i<pages.length;i++) pages[i].className='page';
+  R(id).className='page show';
+  window.scrollTo(0,0);
+}
+
+function goMap(){
+  var tot=0, maxT=0;
+  for(var i=0;i<scores.length;i++) tot+=(scores[i]||0);
+  for(var i=0;i<DATA.length;i++) maxT+=DATA[i].qs.length;
+  R('map-sub').textContent = tot>0 ? 'Ахони, набрано звёзд: '+tot+' из '+maxT : 'Ахони, выбери уровень!';
+  var c=R('map-list'); c.innerHTML='';
+  for(var i=0;i<DATA.length;i++){
+    (function(idx){
+      var d=DATA[idx];
+      var locked=idx>0&&scores[idx-1]===null;
+      var done=scores[idx]!==null;
+      var stars=done ? rep('⭐',scores[idx])+rep('☆',d.qs.length-scores[idx]) : rep('☆',d.qs.length);
+      var el=document.createElement('div');
+      el.className='lvl-item'+(locked?' locked':'')+(done?' done':'');
+      el.innerHTML='<div class="lvl-icon" style="background:'+d.clr+'">'+d.icon+'</div>'
+        +'<div><div class="lvl-name">'+(locked?'🔒 ':'')+'Ур. '+(idx+1)+': '+d.name+'</div>'
+        +'<div class="lvl-desc">'+['КПТ и когниции','Принятие и ценности','Игра и арт'][idx]+'</div></div>'
+        +'<div class="lvl-stars">'+stars+'</div>';
+      if(!locked) addTouch(el, function(){ startLvl(idx); });
+      c.appendChild(el);
+    })(i);
+  }
+  showPage('pg-map');
+}
+
+function startLvl(i){ cLvl=i; cQ=0; cSc=0; lastLvl=i; renderQ(); showPage('pg-q'); }
+
+function renderQ(){
+  var d=DATA[cLvl], q=d.qs[cQ];
+  var pct=Math.round((cQ/d.qs.length)*100);
+  R('q-lvlname').textContent=d.icon+' '+d.name;
+  R('q-num').textContent='Вопрос '+(cQ+1)+' из '+d.qs.length;
+  R('q-strs').textContent=rep('⭐',cSc)+rep('☆',d.qs.length-cSc);
+  R('q-progf').style.cssText='width:'+pct+'%;background:'+d.bar;
+  R('q-scene').style.background=d.clr;
+  R('q-em').textContent=q.em;
+  R('q-sc').textContent=q.sc;
+  R('q-txt').textContent=q.q;
+  R('q-fb').style.display='none';
+  R('q-book').style.display='none';
+  R('q-next').style.display='none';
+  var oc=R('q-opts'); oc.innerHTML='';
+  for(var i=0;i<q.opts.length;i++){
+    (function(idx){
+      var el=document.createElement('div');
+      el.className='opt-btn';
+      el.textContent=q.opts[idx];
+      addTouch(el, function(){ choose(idx); });
+      oc.appendChild(el);
+    })(i);
+  }
+}
+
+function choose(i){
+  var d=DATA[cLvl], q=d.qs[cQ];
+  var opts=R('q-opts').querySelectorAll('.opt-btn');
+  for(var j=0;j<opts.length;j++){
+    opts[j].removeEventListener('touchstart',null);
+    opts[j].onclick=null;
+    opts[j].style.pointerEvents='none';
+  }
+  var ok=i===q.ans;
+  opts[q.ans].className='opt-btn correct';
+  if(!ok) opts[i].className='opt-btn wrong';
+  if(ok) cSc++;
+  var fb=R('q-fb');
+  fb.className='fb-box '+(ok?'fb-ok':'fb-no');
+  fb.textContent=ok?q.ok:q.no;
+  fb.style.display='block';
+  var bk=R('q-book');
+  bk.className='book-tip';
+  bk.innerHTML='<strong>📚 Ахони, тебе нужно прочитать:</strong>'+d.book.replace(/\n/g,'<br>');
+  bk.style.display='block';
+  var nb=R('q-next');
+  nb.style.cssText='display:block;background:'+d.bar+';border-color:'+d.bar;
+  nb.textContent=cQ<d.qs.length-1?'Следующий вопрос →':'Результат 🎉';
+}
+
+function nextQ(){ cQ++; if(cQ<DATA[cLvl].qs.length) renderQ(); else showResult(); }
+
+function showResult(){
+  scores[cLvl]=cSc;
+  var d=DATA[cLvl], tot=d.qs.length, pct=cSc/tot;
+  var em,h,sub;
+  if(pct===1){em='🏆';h='Идеально, Ахони!';sub='Ты настоящий эксперт этого уровня! Гордись собой 💜';}
+  else if(pct>=.67){em='🌟';h='Отлично, Ахони!';sub='Чуть-чуть до совершенства! Перечитай материал и пройди снова.';}
+  else if(pct>=.34){em='💪';h='Хорошее начало!';sub='Ахони, повтори теорию и попробуй ещё раз — получится!';}
+  else{em='🌱';h='Есть куда расти!';sub='Ахони, прочитай рекомендованную книгу и пройди снова!';}
+  R('r-em').textContent=em;
+  R('r-h').textContent=h;
+  R('r-sc').textContent=cSc+' / '+tot;
+  R('r-st').textContent=rep('⭐',cSc)+rep('☆',tot-cSc);
+  R('r-sub').textContent=sub;
+  var books=['«Когнитивная терапия депрессии» — Бек (глава 4)','«Ловушка счастья» — Расс Хэррис (главы 3 и 5)','«Игровая терапия» — Лэндрет (главы 1 и 2)'];
+  var steps=['Заполни ABC-дневник мыслей на своей ситуации','Выпиши 5 своих главных ценностей из книги Хэрриса','Найди метафорические карты и поиграй с другом'];
+  R('r-tips').innerHTML=
+    '<div class="tip-card"><div class="tip-em">📚</div><div><div class="tip-h">Что прочитать, Ахони</div><div class="tip-p">'+books[cLvl]+'</div></div></div>'+
+    '<div class="tip-card"><div class="tip-em">🎯</div><div><div class="tip-h">Следующий шаг</div><div class="tip-p">'+steps[cLvl]+'</div></div></div>';
+  showPage('pg-result');
+}
+
+// Wire up all static buttons
+window.addEventListener('DOMContentLoaded', function(){
+  addTouch(R('btn-start'), goMap);
+  addTouch(R('q-next'), nextQ);
+  addTouch(R('btn-map'), goMap);
+  addTouch(R('btn-retry'), function(){ startLvl(lastLvl); });
+});
+</script>
+</body>
+</html>
